@@ -95,6 +95,12 @@ private:
     void computeTextOnlyRect();
     void computeTextBesideIcon();
     void computeTextUnderIcon();
+
+    // Set the rects then the implicit size, unless a nested computeRects already set newer ones
+    void applyRects(const QRectF& iconRect, const QRectF& labelRect, const QSizeF& implicitSize);
+
+    // Incremented by every applyRects call
+    quint64 _applyCount = 0;
 };
 
 }
