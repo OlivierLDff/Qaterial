@@ -73,11 +73,13 @@ Item
       property real handleWidth: parent.hovered ? root.handleHoveredWidth : root.handleWidth
       Behavior on handleWidth { NumberAnimation { duration: 50 } }
 
-      x: parent.horizontal ? root.handleSize / 2 - handleWidth / 2 : -width / 2
-      y: parent.horizontal ? -height / 2 : root.handleSize / 2 - handleWidth / 2
+      // Each geometry property reads only handleWidth, root and the parent. x used to read width
+      // and width read x, which made a binding loop.
+      x: parent.horizontal ? root.handleSize / 2 - handleWidth / 2 : -handleWidth / 2
+      y: parent.horizontal ? -handleWidth / 2 : root.handleSize / 2 - handleWidth / 2
 
-      width: parent.horizontal ? parent.width - x - root.handleSize / 2 + handleWidth / 2 : handleWidth
-      height: parent.horizontal ? handleWidth : parent.height - y - root.handleSize / 2 + handleWidth / 2
+      width: parent.horizontal ? parent.width - root.handleSize + handleWidth : handleWidth
+      height: parent.horizontal ? handleWidth : parent.height - root.handleSize + handleWidth
 
       color: root.handleColor
     } // Rectangle

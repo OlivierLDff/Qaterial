@@ -61,6 +61,26 @@ void IconLabelPositioner::computeRects()
     }
 }
 
+void IconLabelPositioner::applyRects(const QRectF& iconRect, const QRectF& labelRect, const QSizeF& implicitSize)
+{
+    // Resizing the label can change its implicit size, for example when a wrapped caption reflows.
+    // computeRects then runs again before these setters return and applies values computed from the
+    // new label size. Writing the values passed here after that would put the stale size back. QML
+    // reports the back and forth as a binding loop on the parent's implicitHeight, and the item can
+    // end up at the stale size.
+    const auto applyCount = ++_applyCount;
+
+    setIconRect(iconRect);
+    if(applyCount != _applyCount)
+        return;
+
+    setLabelRect(labelRect);
+    if(applyCount != _applyCount)
+        return;
+
+    setImplicitSize(implicitSize);
+}
+
 bool IconLabelPositioner::isIconImplicitWidthValid() const
 {
     return _iconImplicitSize.width() >= 0 && _iconImplicitSize.height() >= 0;
@@ -106,9 +126,7 @@ void IconLabelPositioner::computeIconOnlyRect()
     const auto iconWidth = _iconImplicitSize.width();
     const auto iconHeight = _iconImplicitSize.height();
 
-    setIconRect(QRectF(iconX, iconY, iconWidth, iconHeight));
-    setLabelRect(QRectF());
-    setImplicitSize(_iconImplicitSize);
+    applyRects(QRectF(iconX, iconY, iconWidth, iconHeight), QRectF(), _iconImplicitSize);
 }
 
 void IconLabelPositioner::computeTextOnlyRect()
@@ -145,9 +163,7 @@ void IconLabelPositioner::computeTextOnlyRect()
     const auto labelWidth = labelImplicitWidthFitInContainer ? _labelImplicitSize.width() : _containerSize.width();
     const auto labelHeight = _labelImplicitSize.height();
 
-    setIconRect(QRectF());
-    setLabelRect(QRectF(labelX, labelY, labelWidth, labelHeight));
-    setImplicitSize(_labelImplicitSize);
+    applyRects(QRectF(), QRectF(labelX, labelY, labelWidth, labelHeight), _labelImplicitSize);
 }
 
 void IconLabelPositioner::computeTextBesideIcon()
@@ -226,9 +242,9 @@ void IconLabelPositioner::computeTextBesideIcon()
 
     const auto labelHeight = _labelImplicitSize.height();
 
-    setIconRect(QRectF(iconX, iconY, iconWidth, iconHeight));
-    setLabelRect(QRectF(labelX, labelY, labelWidth, labelHeight));
-    setImplicitSize(QSizeF(implicitSizeWidth, implicitSizeHeight));
+    applyRects(QRectF(iconX, iconY, iconWidth, iconHeight),
+        QRectF(labelX, labelY, labelWidth, labelHeight),
+        QSizeF(implicitSizeWidth, implicitSizeHeight));
 }
 
 void IconLabelPositioner::computeTextUnderIcon()
@@ -302,9 +318,9 @@ void IconLabelPositioner::computeTextUnderIcon()
 
     const auto labelHeight = _labelImplicitSize.height();
 
-    setIconRect(QRectF(iconX, iconY, iconWidth, iconHeight));
-    setLabelRect(QRectF(labelX, labelY, labelWidth, labelHeight));
-    setImplicitSize(QSizeF(implicitWidth, implicitHeight));
+    applyRects(QRectF(iconX, iconY, iconWidth, iconHeight),
+        QRectF(labelX, labelY, labelWidth, labelHeight),
+        QSizeF(implicitWidth, implicitHeight));
 }
 
 }

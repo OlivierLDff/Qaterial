@@ -68,6 +68,7 @@ Qaterial.IconLabelImpl
       }
     }
     elide: root.mirrored ? Text.ElideLeft : Text.ElideRight
+    wrapMode: root.wrapMode
     maximumLineCount: root.maximumLineCount
   }
 }
